@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MysticVanilla — Pure Survival Minecraft</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold:     #F5C518;
+    --amber:    #E8A100;
+    --deep:     #1A1408;
+    --dark:     #231C09;
+    --bark:     #3D2F0A;
+    --wheat:    #F7E07A;
+    --cream:    #FDF3C0;
+    --mist:     #F9F0D5;
+    --text:     #EDE0B0;
+    --muted:    #A08C52;
+    --white:    #FFFEF5;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--deep);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── PIXEL GRID BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(245,197,24,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245,197,24,0.03) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 48px;
+    background: linear-gradient(to bottom, rgba(26,20,8,0.98), rgba(26,20,8,0));
+    backdrop-filter: blur(4px);
+  }
+
+  .nav-logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--gold);
+    text-decoration: none;
+    letter-spacing: 0.04em;
+  }
+
+  .nav-logo span { color: var(--muted); }
+
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--gold); }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px 24px 80px;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  /* Floating pixel squares — signature element */
+  .pixel-float {
+    position: absolute;
+    border-radius: 2px;
+    opacity: 0;
+    animation: pixelDrift linear infinite;
+  }
+
+  @keyframes pixelDrift {
+    0%   { opacity: 0;    transform: translateY(0)     rotate(0deg); }
+    10%  { opacity: 0.7; }
+    90%  { opacity: 0.5; }
+    100% { opacity: 0;    transform: translateY(-120vh) rotate(360deg); }
+  }
+
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 20px;
+    opacity: 0.85;
+  }
+
+  .hero-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 900;
+    line-height: 0.95;
+    color: var(--gold);
+    text-shadow:
+      0 0 80px rgba(245,197,24,0.35),
+      0 4px 0 var(--bark),
+      0 8px 0 rgba(0,0,0,0.4);
+    margin-bottom: 8px;
+  }
+
+  .hero-subtitle {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.1rem, 3vw, 2rem);
+    font-weight: 700;
+    color: var(--wheat);
+    letter-spacing: 0.15em;
+    margin-bottom: 32px;
+  }
+
+  .hero-desc {
+    max-width: 520px;
+    color: var(--muted);
+    font-size: 1.05rem;
+    margin-bottom: 48px;
+    line-height: 1.7;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--gold);
+    color: var(--deep);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+    padding: 14px 32px;
+    text-decoration: none;
+    border: 2px solid var(--gold);
+    transition: all 0.2s;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+
+  .btn-primary:hover {
+    background: var(--amber);
+    border-color: var(--amber);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(245,197,24,0.3);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: transparent;
+    color: var(--gold);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+    padding: 14px 32px;
+    text-decoration: none;
+    border: 2px solid var(--bark);
+    transition: all 0.2s;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--gold);
+    background: rgba(245,197,24,0.07);
+    transform: translateY(-2px);
+  }
+
+  /* IP chip */
+  .ip-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 56px;
+    background: rgba(245,197,24,0.06);
+    border: 1px solid rgba(245,197,24,0.2);
+    padding: 12px 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1rem;
+    color: var(--wheat);
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .ip-chip:hover {
+    background: rgba(245,197,24,0.12);
+    border-color: var(--gold);
+  }
+
+  .ip-chip::before {
+    content: '';
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #4ADE80;
+    box-shadow: 0 0 6px #4ADE80;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .ip-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-right: 4px;
+  }
+
+  .copy-hint {
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-left: 8px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .ip-chip:hover .copy-hint { opacity: 1; }
+
+
+
+  /* ── SECTIONS ── */
+  section {
+    position: relative;
+    z-index: 1;
+  }
+
+  .section-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 100px 48px;
+  }
+
+  .section-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 20px;
+    line-height: 1.15;
+  }
+
+  .section-lead {
+    max-width: 560px;
+    color: var(--muted);
+    font-size: 1.05rem;
+    margin-bottom: 60px;
+    line-height: 1.75;
+  }
+
+  /* ── FEATURES GRID ── */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2px;
+    background: rgba(245,197,24,0.06);
+    border: 1px solid rgba(245,197,24,0.1);
+  }
+
+  .feature-card {
+    background: var(--dark);
+    padding: 40px 36px;
+    transition: background 0.2s;
+  }
+
+  .feature-card:hover { background: #2A2210; }
+
+  .feature-icon {
+    font-size: 2rem;
+    margin-bottom: 18px;
+    display: block;
+  }
+
+  .feature-name {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--wheat);
+    margin-bottom: 10px;
+  }
+
+  .feature-desc {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* ── RULES SECTION ── */
+  .rules-section { background: #1D1608; }
+
+  .rules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+  }
+
+  .rule-item {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+
+  .rule-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--gold);
+    background: rgba(245,197,24,0.08);
+    border: 1px solid rgba(245,197,24,0.2);
+    padding: 4px 8px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .rule-text {
+    font-size: 0.95rem;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .rule-text strong {
+    color: var(--wheat);
+    font-weight: 600;
+  }
+
+  /* ── HOW TO JOIN ── */
+  .join-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2px;
+    background: rgba(245,197,24,0.06);
+    border: 1px solid rgba(245,197,24,0.1);
+    margin-bottom: 48px;
+  }
+
+  .join-step {
+    background: var(--dark);
+    padding: 36px 28px;
+    position: relative;
+  }
+
+  .step-arrow {
+    position: absolute;
+    right: -12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--bark);
+    font-size: 1.4rem;
+    z-index: 2;
+  }
+
+  .join-step:last-child .step-arrow { display: none; }
+
+  .step-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .step-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.95rem;
+    color: var(--wheat);
+    margin-bottom: 8px;
+  }
+
+  .step-desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .step-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9rem;
+    color: var(--gold);
+    background: rgba(245,197,24,0.08);
+    padding: 6px 12px;
+    margin-top: 8px;
+    display: inline-block;
+    border: 1px solid rgba(245,197,24,0.15);
+  }
+
+  /* ── DISCORD CTA ── */
+  .discord-cta {
+    background: linear-gradient(135deg, #1D1608, #2A1F08);
+    border: 1px solid rgba(245,197,24,0.15);
+    padding: 60px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .discord-cta::before {
+    content: '✦';
+    position: absolute;
+    font-size: 20rem;
+    color: rgba(245,197,24,0.02);
+    top: -60px; left: -60px;
+    pointer-events: none;
+  }
+
+  .discord-cta h2 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.6rem, 4vw, 2.8rem);
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+
+  .discord-cta p {
+    color: var(--muted);
+    max-width: 480px;
+    margin: 0 auto 36px;
+    font-size: 1.05rem;
+    line-height: 1.7;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid rgba(245,197,24,0.1);
+    padding: 40px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: gap;
+  }
+
+  .footer-logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1rem;
+    color: var(--gold);
+  }
+
+  .footer-note {
+    font-size: 0.8rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(245,197,24,0.2), transparent);
+    margin: 0;
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--gold);
+    color: var(--deep);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 12px 24px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    z-index: 999;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-width: 700px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .section-inner { padding: 60px 24px; }
+    footer { flex-direction: column; gap: 12px; text-align: center; }
+    .step-arrow { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Mystic<span>Vanilla</span></a>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#rules">Rules</a></li>
+    <li><a href="#join">Join</a></li>
+    <li><a href="#community">Community</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <p class="hero-eyebrow">⬡ Java Edition · Survival SMP · No Pay-to-Win</p>
+  <h1 class="hero-title">Mystic</h1>
+  <h2 class="hero-subtitle">Vanilla</h2>
+  <p class="hero-desc">A pure vanilla survival experience where every block tells a story. Build empires, forge alliances, and leave your mark on a world that belongs to the players.</p>
+
+  <div class="hero-cta">
+    <a href="#join" class="btn-primary">⬡ Play Now</a>
+    <a href="#features" class="btn-secondary">Explore Features</a>
+  </div>
+
+  <div class="ip-chip" onclick="copyIP()">
+    <span class="ip-label">IP</span>
+    <strong>mysticvanilla.de</strong>
+    <span class="copy-hint">click to copy</span>
+  </div>
+</section>
+
+
+<div class="divider"></div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-inner">
+    <p class="section-eyebrow">⬡ What we offer</p>
+    <h2 class="section-title">Built for Builders</h2>
+    <p class="section-lead">Everything you love about vanilla Minecraft, polished to a shine. No pay-to-win, no game-breaking plugins — just a world where skill and creativity reign.</p>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <span class="feature-icon">⛏</span>
+        <div class="feature-name">Pure Survival</div>
+        <p class="feature-desc">Vanilla mechanics, untouched. Every item earned, every base hand-crafted. The way Mojang intended.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">🗺</span>
+        <div class="feature-name">Dynmap Live Map</div>
+        <p class="feature-desc">Watch the world grow in real time. Track your builds, explore territories, and plan your next expedition.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">📦</span>
+        <div class="feature-name">Player Economy</div>
+        <p class="feature-desc">A chest-shop economy driven entirely by players. No admin store, no inflation control — pure market forces.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">⚡</span>
+        <div class="feature-name">Low Latency</div>
+        <p class="feature-desc">Hosted on high-performance hardware. 20 TPS maintained even during peak hours. No lag, no excuses.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">⚔</span>
+        <div class="feature-name">Duels</div>
+        <p class="feature-desc">Challenge anyone to a 1v1 duel in our dedicated arena. Prove your skill without risking your gear — pure combat, fair ground.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">🛡</span>
+        <div class="feature-name">Good Staff Team</div>
+        <p class="feature-desc">Active, fair, and approachable. Our staff are players first — they know the game and genuinely care about your experience.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- RULES -->
+<section id="rules" class="rules-section">
+  <div class="section-inner">
+    <p class="section-eyebrow">⬡ The code</p>
+    <h2 class="section-title">Simple Rules.<br>Strong Community.</h2>
+    <p class="section-lead">MysticVanilla runs on mutual respect. These rules protect every player's experience — including yours.</p>
+
+    <div class="rules-grid">
+      <div class="rule-item">
+        <span class="rule-num">01</span>
+        <p class="rule-text"><strong>No hacks or cheats.</strong> X-ray, auto-clickers, and combat hacks all result in a permanent ban. No appeal.</p>
+      </div>
+      <div class="rule-item">
+        <span class="rule-num">02</span>
+        <p class="rule-text"><strong>Respect all players.</strong> No slurs, harassment, or doxxing. Trash talk stays in the arena.</p>
+      </div>
+      <div class="rule-item">
+        <span class="rule-num">03</span>
+        <p class="rule-text"><strong>No lag machines.</strong> Redstone builds that tank TPS will be removed without notice.</p>
+      </div>
+      <div class="rule-item">
+        <span class="rule-num">04</span>
+        <p class="rule-text"><strong>Staff word is final.</strong> Disputes go through tickets, not public arguments. We're here to help.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- HOW TO JOIN -->
+<section id="join">
+  <div class="section-inner">
+    <p class="section-eyebrow">⬡ Get in-game</p>
+    <h2 class="section-title">Join in Three Steps</h2>
+    <p class="section-lead">No whitelist, no application. Open doors, always.</p>
+
+    <div class="join-steps">
+      <div class="join-step">
+        <span class="step-arrow">›</span>
+        <p class="step-num">Step 01</p>
+        <div class="step-title">Launch Minecraft</div>
+        <p class="step-desc">Open the Java Edition launcher and make sure you're on version 1.21 or above.</p>
+      </div>
+      <div class="join-step">
+        <span class="step-arrow">›</span>
+        <p class="step-num">Step 02</p>
+        <div class="step-title">Add the Server</div>
+        <p class="step-desc">Go to Multiplayer → Add Server. Enter the address:</p>
+        <div class="step-code">mysticvanilla.de</div>
+      </div>
+      <div class="join-step">
+        <span class="step-arrow">›</span>
+        <p class="step-num">Step 03</p>
+        <div class="step-title">Connect & Build</div>
+        <p class="step-desc">Hit Connect and say hello in chat. A guide chest awaits new players at spawn.</p>
+      </div>
+    </div>
+
+    <div class="hero-cta">
+      <a href="#" class="btn-primary" onclick="copyIP(); return false;">⬡ Copy Server IP</a>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- DISCORD CTA -->
+<section id="community">
+  <div class="discord-cta">
+    <h2>Join the Community</h2>
+    <p>Events, build contests, staff applications, and a place to post screenshots of that diamond vein you finally found.</p>
+    <a href="#" class="btn-primary">⬡ Join our Discord</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">MysticVanilla</div>
+  <p class="footer-note">Not affiliated with Mojang Studios or Microsoft</p>
+  <p class="footer-note">© 2025 MysticVanilla</p>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✓ IP copied to clipboard</div>
+
+<script>
+  // ── Floating pixel squares ──
+  const hero = document.querySelector('.hero');
+  const colors = ['#F5C518','#E8A100','#F7E07A','#3D2F0A','#A08C52'];
+
+  for (let i = 0; i < 22; i++) {
+    const el = document.createElement('div');
+    el.className = 'pixel-float';
+    const size = Math.random() * 14 + 4;
+    el.style.cssText = `
+      width: ${size}px;
+      height: ${size}px;
+      background: ${colors[Math.floor(Math.random() * colors.length)]};
+      left: ${Math.random() * 100}%;
+      bottom: ${-size}px;
+      animation-duration: ${Math.random() * 20 + 15}s;
+      animation-delay: ${Math.random() * 20}s;
+      opacity: 0;
+    `;
+    hero.appendChild(el);
+  }
+
+  // ── Copy IP ──
+  function copyIP() {
+    const ip = 'mysticvanilla.de';
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(ip);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = ip; document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  // ── Scroll fade-in ──
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.feature-card, .rule-item, .join-step').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(18px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
